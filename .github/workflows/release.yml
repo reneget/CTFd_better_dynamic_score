@@ -3,30 +3,42 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to publish, for example v1.0.0
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   release:
-    name: Publish ${{ github.ref_name }}
+    name: Publish ${{ github.event.inputs.tag || github.ref_name }}
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.TAG }}
           fetch-depth: 0
 
       - name: Build the plugin archive
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
+          tag="${TAG}"
           name="fixed_dynamic-${tag#v}"
-          rm -rf "build/fixed_dynamic" "${name}.zip"
-          mkdir -p "build/fixed_dynamic"
+          # Build outside the checkout: packaging inside ./ would recurse into
+          # the directory the archive is assembled in.
+          pkg="${RUNNER_TEMP}/pkg"
+          rm -rf "${pkg}" "${name}.zip"
+          mkdir -p "${pkg}/fixed_dynamic"
           rsync -a --exclude .git --exclude docs --exclude .github \
             --exclude __pycache__ --exclude .venv --exclude .pytest_cache \
-            --exclude .ruff_cache ./ "build/fixed_dynamic/"
-          (cd build && zip -qr "../${name}.zip" "fixed_dynamic")
+            --exclude .ruff_cache ./ "${pkg}/fixed_dynamic/"
+          (cd "${pkg}" && zip -qr "${GITHUB_WORKSPACE}/${name}.zip" "fixed_dynamic")
           echo "ASSET=${name}.zip" >> "$GITHUB_ENV"
           sha256sum "${name}.zip" | tee "${name}.zip.sha256"
 
@@ -35,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
+          tag="${TAG}"
           notes="$(awk -v tag="${tag#v}" '
             $0 ~ "^## \\[" tag "\\]" { capture = 1; next }
             capture && /^## \[/ { exit }
@@ -44,7 +56,13 @@ jobs:
           if [ -z "$notes" ]; then
             notes="See CHANGELOG.md for the changes in ${tag}."
           fi
-          gh release create "$tag" \
-            --title "Fixed Dynamic ${tag}" \
-            --notes "$notes" \
-            "$ASSET" "${ASSET}.sha256"
+          # Re-running the job must repair a release, not fail on it.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$ASSET" "${ASSET}.sha256" --clobber
+            gh release edit "$tag" --title "Fixed Dynamic ${tag}" --notes "$notes"
+          else
+            gh release create "$tag" \
+              --title "Fixed Dynamic ${tag}" \
+              --notes "$notes" \
+              "$ASSET" "${ASSET}.sha256"
+          fi
