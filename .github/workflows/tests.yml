@@ -1,0 +1,63 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install ruff
+        run: pip install ruff==0.17.7
+      - name: Ruff check
+        run: ruff check --output-format=github .
+      - name: Ruff format
+        run: ruff format --check .
+
+  tests:
+    name: CTFd ${{ matrix.ctfd }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest supported, the release used for the screenshots, and the latest 3.8.x.
+        ctfd: ["3.8.4", "3.8.8", "3.8.9"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Check out CTFd ${{ matrix.ctfd }}
+        run: git clone --depth 1 --branch ${{ matrix.ctfd }} https://github.com/CTFd/CTFd.git ctfd
+
+      - name: Install CTFd
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ctfd/requirements.txt
+          pip install pytest
+
+      - name: Install the plugin
+        run: |
+          mkdir -p ctfd/CTFd/plugins/fixed_dynamic
+          rsync -a --exclude .git ./ ctfd/CTFd/plugins/fixed_dynamic/
+
+      - name: Run the plugin tests
+        working-directory: ctfd
+        run: python -m pytest CTFd/plugins/fixed_dynamic/tests -p no:randomly -q
