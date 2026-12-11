@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+  <title id="title">Fixed Dynamic — a CTFd challenge type with awarded scores that never move</title>
+  <desc id="desc">A dark banner with the project name and a bar chart that decays from 500 to a floor of 100, while a highlighted first bar stays locked at 500.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#111C33"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+    <linearGradient id="locked" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#0E9F6E"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="360" rx="24" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1278" height="358" rx="23" fill="none" stroke="#1E293B"/>
+
+  <!-- decay curve: each solve is worth one decay step less, with a floor -->
+  <g transform="translate(742 78)">
+    <rect x="0"   y="24"  width="46" height="150" rx="8" fill="url(#locked)"/>
+    <rect x="58"  y="39"  width="46" height="135" rx="8" fill="url(#accent)" opacity="0.92"/>
+    <rect x="116" y="54"  width="46" height="120" rx="8" fill="url(#accent)" opacity="0.84"/>
+    <rect x="174" y="69"  width="46" height="105" rx="8" fill="url(#accent)" opacity="0.76"/>
+    <rect x="232" y="84"  width="46" height="90"  rx="8" fill="url(#accent)" opacity="0.68"/>
+    <rect x="290" y="99"  width="46" height="75"  rx="8" fill="url(#accent)" opacity="0.60"/>
+    <rect x="348" y="114" width="46" height="60"  rx="8" fill="url(#accent)" opacity="0.52"/>
+    <rect x="406" y="129" width="46" height="45"  rx="8" fill="url(#accent)" opacity="0.44"/>
+    <line x1="-6" y1="174" x2="458" y2="174" stroke="#334155" stroke-width="2"/>
+    <text x="23"  y="212" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#34D399" text-anchor="middle">500</text>
+    <text x="429" y="212" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#94A3B8" text-anchor="middle">100</text>
+    <text x="226" y="246" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#64748B" text-anchor="middle">value per solve (floor = minimum)</text>
+  </g>
+
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="64" y="112" font-size="20" font-weight="700" letter-spacing="4" fill="#38BDF8">CTFD CHALLENGE TYPE</text>
+    <text x="60" y="186" font-size="68" font-weight="700" fill="#F8FAFC">Fixed Dynamic</text>
+    <text x="64" y="234" font-size="22" fill="#CBD5E1">Points decay for new solves.</text>
+    <text x="64" y="266" font-size="22" fill="#CBD5E1">What a team earned never changes.</text>
+    <g transform="translate(64 300)">
+      <rect x="0" y="0" width="4" height="22" rx="2" fill="#34D399"/>
+      <text x="16" y="17" font-size="17" fill="#94A3B8">github.com/reneget/CTFd_better_dynamic_score</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Fixed Dynamic logo: a locked first score and three decaying scores</title>
+  <defs>
+    <linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#111C33"/>
+    </linearGradient>
+    <linearGradient id="lg-lock" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#0E9F6E"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="lg-step" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#lg-bg)"/>
+  <rect x="1" y="1" width="510" height="510" rx="111" fill="none" stroke="#1E293B"/>
+  <g transform="translate(88 132)">
+    <rect x="0"   y="0"   width="66" height="248" rx="14" fill="url(#lg-lock)"/>
+    <rect x="94"  y="62"  width="66" height="186" rx="14" fill="url(#lg-step)" opacity="0.9"/>
+    <rect x="188" y="124" width="66" height="124" rx="14" fill="url(#lg-step)" opacity="0.68"/>
+    <rect x="282" y="186" width="66" height="62"  rx="14" fill="url(#lg-step)" opacity="0.46"/>
+  </g>
+  <!-- padlock over the locked first bar: awarded points are frozen -->
+  <g transform="translate(112 108)" fill="none" stroke="#F8FAFC" stroke-width="9" stroke-linejoin="round">
+    <rect x="0" y="24" width="40" height="30" rx="7" fill="#0B1220"/>
+    <path d="M8 24 v-8 a12 12 0 0 1 24 0 v8"/>
+  </g>
+  <line x1="88" y1="380" x2="424" y2="380" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+</svg>
